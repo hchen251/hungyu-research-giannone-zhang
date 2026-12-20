@@ -1,15 +1,15 @@
-# Macroeconomic Nowcasting and Dynamic Factor Models
+# Macroeconomic Nowcasting and Dynamic Factor Models Research
 
-Research code is developed working with **Wei Zhang**, Postdoctoral Fellow, and **Domenico Giannone**, Bloomberg Distinguished Professor, at **Johns Hopkins University**. The work spans the **Department of Economics** and the **Department of Applied Mathematics and Statistics**.
+This research code is developed working with **Wei Zhang**, Postdoctoral Fellow, and **Domenico Giannone**, Bloomberg Distinguished Professor, at **Johns Hopkins University**. The work spans the **Department of Economics** and the **Department of Applied Mathematics and Statistics**.
 
 This repository contains two related projects:
 
 1. An independent replica of the **Aruoba–Diebold–Scotti (ADS) Business Conditions Index**, with a local web dashboard for comparison against the Federal Reserve Bank of Philadelphia's published index.
-2. MATLAB functions for **dynamic factor model forecasting, missing-value imputation, and historical backtesting** on a user-supplied monthly data panel.
+2. MATLAB functions for **dynamic factor model forecasting, missing-value imputation, and historical backtesting** using monthly FRED macroeconomic data.
 
 The ADS replica is research code. Its estimates are not the Philadelphia Fed's official ADS series; the dashboard displays the two series separately.
 
-Please contact me at hchen238@jhu.edu for any inquiries.
+Please contact me at hchen238@jhu.edu with any inquiries.
 
 ## Repository layout
 
@@ -20,8 +20,8 @@ Please contact me at hchen238@jhu.edu for any inquiries.
 | `ADS Business Conditions Replica/Website/ads_website.py` | Run the local dashboard server and support its data refresh. |
 | `ADS Business Conditions Replica/Website/site/` | Dashboard, bundled replica and official ADS CSVs, and saved replica vintages. |
 | `ADS Business Conditions Replica/Website/ads_index.py` | A second ADS command-line implementation used alongside the website; it also supports public FRED table downloads. |
-| `Bayesian Dynamic Factor Model/dfm_forecast.m` | Forecast monthly series or fill missing values. |
-| `Bayesian Dynamic Factor Model/dfm_backtest.m` | Evaluate forecasts from historical origins. |
+| `Bayesian Dynamic Factor Model/dfm_forecast.m` | Forecast monthly FRED series or fill missing values. |
+| `Bayesian Dynamic Factor Model/dfm_backtest.m` | Evaluate forecasts from historical origins in a monthly FRED panel. |
 
 ## Requirements
 
@@ -83,7 +83,9 @@ The dashboard refresh uses the fixed coefficients in `Website/site/calibration.j
 
 ## Run the MATLAB dynamic factor model
 
-The MATLAB functions require a **monthly CSV input panel**, which is not included in this repository. Its first column holds dates, its first data row holds transformation codes, and subsequent rows hold monthly observations. For example:
+The MATLAB functions are designed for a monthly panel of **FRED macroeconomic series**. The expected CSV layout matches [FRED-MD](https://www.stlouisfed.org/research/economists/mccracken/fred-databases), the Federal Reserve Bank of St. Louis's monthly database for macroeconomic research. Download the link labeled `current.csv` (or a dated monthly vintage) from that page, save it as `fred_md.csv`, and pass its path to the functions. The FRED-MD input file is not bundled in this repository; the MATLAB code reads the saved CSV.
+
+The first column holds dates, the first data row holds transformation codes, and subsequent rows hold monthly observations. A shortened example is:
 
 ```csv
 sasdate,employment,production
@@ -100,13 +102,13 @@ From MATLAB, with its current folder set to the repository root:
 addpath('Bayesian Dynamic Factor Model')
 
 % Forecast 12 months. The output name must end in .csv.
-dfm_forecast('path/to/monthly_panel.csv', 'forecast.csv', 'horizon', 12)
+dfm_forecast('path/to/fred_md.csv', 'forecast.csv', 'horizon', 12)
 
 % Alternatively, fill interior gaps and trailing missing values.
-dfm_forecast('path/to/monthly_panel.csv', 'filled_panel.csv', 'missing', true)
+dfm_forecast('path/to/fred_md.csv', 'filled_panel.csv', 'missing', true)
 
 % Backtest selected forecast horizons against later observed values.
-dfm_backtest('path/to/monthly_panel.csv', 'backtest_results', ...
+dfm_backtest('path/to/fred_md.csv', 'backtest_results', ...
     'horizons', [1 3 12], 'start_date', '2000-01-01')
 ```
 
@@ -116,6 +118,6 @@ Both functions transform and standardize eligible series, extract common factors
 
 ## Data and attribution
 
-The ADS implementation uses data from [FRED and ALFRED](https://fred.stlouisfed.org/) and compares against the [Federal Reserve Bank of Philadelphia's ADS index](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ads). See the [Philadelphia Fed's technical documentation](https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/ads/ads-technical-documentation.pdf) for the official index methodology. The `sources.csv` produced by a command-line run records the individual FRED series, source URLs, and input file hashes.
+The ADS implementation uses data from [FRED and ALFRED](https://fred.stlouisfed.org/) and compares against the [Federal Reserve Bank of Philadelphia's ADS index](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ads). The MATLAB dynamic factor model uses a downloaded [FRED-MD monthly panel](https://www.stlouisfed.org/research/economists/mccracken/fred-databases) or another monthly FRED panel in the same layout. See the [Philadelphia Fed's technical documentation](https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/ads/ads-technical-documentation.pdf) for the official ADS index methodology. The `sources.csv` produced by an ADS command-line run records the individual FRED series, source URLs, and input file hashes.
 
 The names and affiliations above follow the [Giannone lab's member page](https://sites.krieger.jhu.edu/domenico-giannone/lab-members/) and [Johns Hopkins' faculty profile](https://engineering.jhu.edu/ams/faculty/domenico-giannone/). Code is licensed under the [MIT License](LICENSE). Source data and the official ADS series retain their respective providers' terms of use.
